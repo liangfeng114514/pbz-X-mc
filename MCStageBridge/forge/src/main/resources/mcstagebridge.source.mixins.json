@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "mcstage.bridge.mixin",
+  "plugin": "mcstage.bridge.mixin.SourceTraceMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "client": ["VertexBufferDrawTrace", "GlElementsTrace", "CameraPositionInvoker", "GameRendererStageCamera", "EntityRenderSurfaceScope", "EpicComputeSurfaceDraw"],
+  "injectors": {"defaultRequire": 1}
+}

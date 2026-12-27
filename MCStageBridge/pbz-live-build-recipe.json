@@ -1,0 +1,16 @@
+{
+  "workdir": "project://MCStageBridge/pbz",
+  "target": "src",
+  "runner": "ue4ss-cpp/v1",
+  "parameters": [
+    "--name", "MCStageBridge",
+    "--define", "MCSTAGE_GBUFFER_TRACE=1",
+    "--define", "MCSTAGE_HOST_VIEW_TRACE=1",
+    "--define", "MCSTAGE_HOST_CAMERA_MAILBOX=1",
+    "--define", "MCSTAGE_CAMERA_STREAM=1",
+    "--define", "MCSTAGE_HOST_SURFACE_IMPORT=1",
+    "--define", "MCSTAGE_SCENE_WRITE_CANDIDATE=1",
+    "--define", "MCSTAGE_SCENE_PREVIEW=1",
+    "--define", "MCSTAGE_LIVE=1"
+  ]
+}

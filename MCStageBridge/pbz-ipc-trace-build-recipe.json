@@ -1,0 +1,6 @@
+{
+  "runner": "ue4ss-cpp/v1",
+  "workdir": "project://MCStageBridge/pbz",
+  "target": "src",
+  "parameters": ["--name", "MCStageBridge", "--define", "MCSTAGE_FRAME_TRACE=1", "--define", "MCSTAGE_IPC_TRACE=1"]
+}

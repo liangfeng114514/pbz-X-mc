@@ -1,0 +1,53 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '7.0.42'
+    id 'net.minecraftforge.renamer' version '1.1.8'
+}
+
+group = 'mcstage.bridge'
+version = '0.0.11'
+base.archivesName = 'mcstagebridge'
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+}
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+dependencies {
+    implementation minecraft.dependency('net.minecraftforge:forge:1.20.1-47.4.29')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    // Mixin selectors in this tree intentionally use runtime SRG names.
+    options.compilerArgs += '-proc:none'
+}
+tasks.named('jar', Jar) {
+    archiveClassifier = 'unobfuscated'
+    manifest.attributes('MixinConfigs': 'mcstagebridge.source.mixins.json')
+}
+
+def runnableJar = tasks.named('renameJar')
+renamer.mappings.from minecraft.dependency.toSrgFile
+renamer.classes(tasks.named('jar', Jar)) {
+    archiveClassifier = ''
+}
+tasks.named('assemble') {
+    dependsOn runnableJar
+}
+
+// These fixtures are Java main programs, not JUnit tests.
+['AnchoredProjectionTest', 'CameraInboxTest', 'StageCameraPacketTest', 'ViewFrameContractTest'].each { fixture ->
+    def task = tasks.register("run${fixture}", JavaExec) {
+        dependsOn 'testClasses'
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = "mcstage.bridge.${fixture}"
+        enableAssertions = true
+    }
+    tasks.named('check') { dependsOn task }
+}

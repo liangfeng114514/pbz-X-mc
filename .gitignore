@@ -1,0 +1,32 @@
+# Local tools, credentials, per-machine launch arguments, and game state
+.env
+.env.*
+*.local.*
+*.args
+*.args.txt
+*.pem
+*.pfx
+*.key
+*.token
+*.log
+*.csv
+MStageMC/
+mcstage-run/
+logs/
+saves/
+evidence/
+inputs/
+# Build and IDE outputs
+.gradle/
+.idea/
+.vscode/
+build/
+dist/
+__pycache__/
+*.py[cod]
+*.class
+*.jar
+*.exe
+*.dll
+*.pdb
+*.zip

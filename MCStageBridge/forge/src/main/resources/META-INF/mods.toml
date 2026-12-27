@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="All rights reserved"
+[[mods]]
+modId="mcstagebridge"
+version="0.0.11"
+displayName="MC Stage Bridge"
+displayTest="IGNORE_ALL_VERSION"
+description='''Local-only live stage exporter for a private Minecraft/PBZ bridge. Disabled unless explicitly opted in.'''
+[[dependencies.mcstagebridge]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.29,48)"
+ordering="NONE"
+side="CLIENT"
+[[dependencies.mcstagebridge]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="CLIENT"
