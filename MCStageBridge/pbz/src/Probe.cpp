@@ -390,11 +390,11 @@ public:
         ModName = STR("MCStageBridge");
 #if defined(MCSTAGE_HOST_VIEW_TRACE)
 #if defined(MCSTAGE_IPC_TRACE) && defined(MCSTAGE_LIVE)
-        ModVersion = STR("0.0.48-input-io-isolation-trace");
+        ModVersion = STR("0.0.50-heading-follow-trace");
 #elif defined(MCSTAGE_FRAME_TRACE)
         ModVersion = STR("0.0.46-frame-trace");
 #elif defined(MCSTAGE_LIVE)
-        ModVersion = STR("0.0.48-input-io-isolation");
+        ModVersion = STR("0.0.50-heading-follow");
 #elif defined(MCSTAGE_HOST_SURFACE_IMPORT)
         ModVersion = STR("0.0.20-native-steve-preview");
 #elif defined(MCSTAGE_CAMERA_STREAM)

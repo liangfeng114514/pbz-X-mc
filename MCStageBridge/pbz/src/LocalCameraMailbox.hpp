@@ -112,6 +112,10 @@ class LocalCameraMailbox {
     }
     void run(){
         uint64_t session=0;
+#if defined(MCSTAGE_LIVE)
+        float facingDeg{};
+        bool facingValid{};
+#endif
         std::optional<AnchorPair> anchor;
         CameraSequencer sequence;
         for(;;){
@@ -148,6 +152,9 @@ class LocalCameraMailbox {
             try {
                 if(sample->session!=session){
                     session=sample->session;sequence.start(session);anchor.reset();
+#if defined(MCSTAGE_LIVE)
+                    facingValid=false;
+#endif
 #if defined(MCSTAGE_IPC_TRACE)
                     timing.note(Phase::anchorBegin);
 #endif
@@ -201,15 +208,25 @@ class LocalCameraMailbox {
 #if defined(MCSTAGE_LIVE)
                     if(!inputPath.empty()&&sample->pose&&sample->pose->identity==stage::live::activeIdentity()&&stage::live::focused()){
                         const auto heading=pbzDirectionToMc(use,sample->pose->facing);
-                        const auto yaw=float(std::atan2(-heading[0],heading[2])*180/std::numbers::pi);
+                        if(!facingValid){
+                            facingDeg=float(std::atan2(-heading[0],heading[2])*180/std::numbers::pi);
+                            facingValid=true;
+                        }
+                        // The foreground pawn is position-driven while live and its own rotation is
+                        // frozen, so carry the live heading instead of the stale pre-F6 forward
+                        // vector: follow the camera yaw while moving, hold the last heading when idle.
+                        if((sample->buttons&15)!=0)facingDeg=packet->anglesDegrees[0];
                         try{
                             inputPublisher.offer({inputPath,sample->session,sample->stamp,sample->pose->stamp,
-                                sample->pose->identity,sample->buttons,sample->attacks,packet->anglesDegrees[0],yaw
+                                sample->pose->identity,sample->buttons,sample->attacks,packet->anglesDegrees[0],facingDeg
 #if defined(MCSTAGE_IPC_TRACE)
                                 ,sample->timing,id.view
 #endif
                             });
                         }catch(...){} // Input handoff must not suppress the receipt scan.
+                        if(id.view==1||id.view%120==0)
+                            RC::Output::send<RC::LogLevel::Normal>(STR("[MCStageCamera] input heading session={} view={} cameraYaw={:.2f} facing={:.2f} buttons={}\n"),
+                                sample->session,id.view,packet->anglesDegrees[0],facingDeg,sample->buttons);
                     }
                     if(id.view==1||id.view%120==0)
 #endif

@@ -62,6 +62,7 @@ class Inbox {
         uint64_t lastEven{},pendingOdd{},advertised{};
     };
     std::array<SharedSlot,live::count> slots;
+    std::wstring slotNonce;
     bool stream{};
     uint64_t newestView{},acceptedFrames{};
 #endif
@@ -160,7 +161,11 @@ public:
         ready.store({},std::memory_order_release);recent={};next=0;session=0;probed=accepted=false;input.reset();
         for(auto& t:textures)t.Reset();fence.Reset();prefix.clear();ack.clear();
 #if defined(MCSTAGE_LIVE)
-        slots={};stream=false;newestView=acceptedFrames=0;
+        // Keep the imported shared slots and their alternating fence/ACK timeline across
+        // F6 sessions of the same host token. Re-zeroing lastEven/pendingOdd made every
+        // re-armed session reject the still-monotonic Java side (offered(expected,message)).
+        for(auto& slot:slots)slot.inFlight.reset();
+        stream=false;newestView=acceptedFrames=0;
 #endif
     }
     std::shared_ptr<const Surface> current() const {return ready.load(std::memory_order_acquire);}
@@ -178,8 +183,13 @@ public:
             if(s.size()!=38||!token(std::string_view(s).substr(6)))return;
 #if defined(MCSTAGE_LIVE)
             if(s.starts_with("MCSP2 ")&&s.back()=='0'){
+                std::wstring original(s.begin()+6,s.end());
+                if(original!=slotNonce){
+                    slots={};
+                    slotNonce=original;
+                }
                 stream=true;
-                std::wstring nonce(s.begin()+6,s.end());
+                std::wstring nonce=original;
                 for(unsigned i=0;i<slots.size();++i){
                     nonce.back()=wchar_t(L'0'+i);
                     const auto suffix=L"surface-"+nonce;
